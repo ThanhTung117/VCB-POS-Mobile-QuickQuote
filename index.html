@@ -405,6 +405,77 @@
   .scheme-chip.warn { background: var(--risk-yellow-bg); border-color: var(--risk-yellow-bd); color: var(--risk-yellow-fg); }
   .scheme-chip.miss { background: var(--risk-red-bg); border-color: var(--risk-red-bd); color: var(--risk-red-fg); }
 
+  /* ===== FEE ADJUSTMENT BAR ===== */
+  .fee-adjust-bar {
+    background: #F4F9F6;
+    border: 1.5px solid #C6DFD0;
+    border-radius: var(--radius-sm);
+    padding: 10px 11px;
+    margin-bottom: 10px;
+  }
+  .fee-adjust-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .offset-seg {
+    display: inline-flex;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .offset-seg-btn {
+    border: none;
+    background: #FFFFFF;
+    color: var(--muted);
+    min-height: 44px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .offset-seg-btn + .offset-seg-btn { border-left: 1px solid var(--border); }
+  .offset-seg-btn.is-plus.active { background: var(--vcb-primary); color: #FFFFFF; }
+  .offset-seg-btn.is-minus.active { background: var(--vcb-gold); color: #FFFFFF; }
+  .offset-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 112px;
+    display: flex;
+    align-items: center;
+  }
+  .offset-input-wrap input {
+    padding-right: 34px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-weight: 800;
+    text-align: right;
+  }
+  .offset-unit {
+    position: absolute;
+    right: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .fee-offset-status {
+    display: none;
+    margin-top: 7px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .fee-offset-status.show { display: inline-flex; align-items: center; gap: 6px; }
+  .fee-offset-status.is-plus { background: var(--risk-green-bg); color: var(--risk-green-fg); border: 1px solid #86EFAC; }
+  .fee-offset-status.is-minus { background: var(--vcb-gold-soft); color: #78350F; border: 1px solid #E7C185; }
+
   /* ===== FEE MATRIX TABLE ===== */
   .fee-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .fee-edit-table {
@@ -982,6 +1053,20 @@
           Bảng phí chiết khấu (4 số thập phân)
         </h2>
         <button type="button" class="btn btn-outline btn-sm" id="btnResetFees">Khôi phục gốc</button>
+      </div>
+      <div class="fee-adjust-bar">
+        <label class="field-lbl" for="inpFeeOffset" style="margin-bottom:0;">Bù trừ phí toàn bảng (± điểm %)</label>
+        <div class="fee-adjust-row">
+          <div class="offset-seg" role="group" aria-label="Chọn hướng tăng hoặc giảm phí">
+            <button type="button" class="offset-seg-btn is-plus active" id="btnOffsetPlus" aria-pressed="true">+ Tăng</button>
+            <button type="button" class="offset-seg-btn is-minus" id="btnOffsetMinus" aria-pressed="false">− Giảm</button>
+          </div>
+          <div class="offset-input-wrap">
+            <input type="text" id="inpFeeOffset" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Mức bù trừ điểm phần trăm" />
+            <span class="offset-unit">%</span>
+          </div>
+        </div>
+        <div class="fee-offset-status" id="feeOffsetStatus" aria-live="polite"></div>
       </div>
       <div class="fee-table-wrap">
         <table class="fee-edit-table" aria-label="Bảng phí chiết khấu thanh toán thẻ">
@@ -2399,6 +2484,8 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     selectedMccEntry: null,
     fees: {},
     originalFees: {},
+    feeOffsetSign: 1,
+    feeOffsetMag: 0,
     options: {
       vnpay: true,
       payoo: true,
@@ -2515,11 +2602,76 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function syncOffsetUi() {
+    const plusBtn = $('btnOffsetPlus');
+    const minusBtn = $('btnOffsetMinus');
+    const badge = $('feeOffsetStatus');
+    if (plusBtn && minusBtn) {
+      const isPlus = state.feeOffsetSign >= 0;
+      plusBtn.classList.toggle('active', isPlus);
+      plusBtn.setAttribute('aria-pressed', isPlus ? 'true' : 'false');
+      minusBtn.classList.toggle('active', !isPlus);
+      minusBtn.setAttribute('aria-pressed', !isPlus ? 'true' : 'false');
+    }
+    if (badge) {
+      if (state.feeOffsetMag > 0) {
+        const isPlus = state.feeOffsetSign >= 0;
+        const txtVal = state.feeOffsetMag.toFixed(4).replace('.', ',');
+        badge.className = 'fee-offset-status show ' + (isPlus ? 'is-plus' : 'is-minus');
+        badge.textContent = isPlus
+          ? `Đang tăng +${txtVal}% toàn bảng (trừ ô Không áp dụng)`
+          : `Đang giảm -${txtVal}% toàn bảng (chặn sàn 0,0000%)`;
+      } else {
+        badge.className = 'fee-offset-status';
+        badge.textContent = '';
+      }
+    }
+  }
+
+  function resetOffsetUi() {
+    state.feeOffsetSign = 1;
+    state.feeOffsetMag = 0;
+    const inp = $('inpFeeOffset');
+    if (inp) inp.value = '';
+    syncOffsetUi();
+  }
+
+  function applyFeeOffset() {
+    const delta = state.feeOffsetSign * state.feeOffsetMag;
+    const next = {};
+    for (const row of DataLoader.CARD_MATRIX_ROWS) {
+      const orig = state.originalFees[row.key] || { onus: '', vn: '', intl: '' };
+      next[row.key] = {};
+      for (const col of ['onus', 'vn', 'intl']) {
+        const raw = orig[col];
+        if (raw === '' || raw === null || raw === undefined) {
+          next[row.key][col] = '';
+        } else if (DataLoader.isBlockedFee(raw)) {
+          next[row.key][col] = raw;
+        } else {
+          const base = DataLoader.parseNumericFee(raw);
+          if (base === null) {
+            next[row.key][col] = raw;
+          } else {
+            const val = Math.max(0, Math.round((base + delta) * 10000) / 10000);
+            next[row.key][col] = val.toFixed(4);
+          }
+        }
+      }
+    }
+    state.fees = next;
+    syncOffsetUi();
+    renderFeeTable();
+    renderSelectedMccCard();
+    renderQuotePreview();
+  }
+
   function selectMccEntry(entry) {
     if (!entry) return;
     state.selectedMccEntry = entry;
     state.originalFees = cloneFees(DataLoader.getFeeMatrixForMcc(entry.mcc4));
     state.fees = cloneFees(state.originalFees);
+    resetOffsetUi();
     renderAll();
   }
 
@@ -3185,8 +3337,62 @@ window.WorkspaceFS = { readTextFile: async () => '' };
       if (!ev.target.closest('.search-wrap')) $('mccDropdown').classList.remove('open');
     });
 
+    // Global fee offset (+/- percentage points for all 7 rows)
+    const offsetInp = $('inpFeeOffset');
+    const onOffsetInput = () => {
+      let raw = offsetInp.value.trim();
+      if (raw.startsWith('-')) {
+        state.feeOffsetSign = -1;
+        raw = raw.slice(1).trim();
+        offsetInp.value = raw;
+      } else if (raw.startsWith('+')) {
+        state.feeOffsetSign = 1;
+        raw = raw.slice(1).trim();
+        offsetInp.value = raw;
+      }
+      if (!raw) {
+        state.feeOffsetMag = 0;
+        applyFeeOffset();
+        return;
+      }
+      const normalized = raw.replace('%', '').replace(',', '.');
+      if (normalized === '.' || normalized.endsWith('.')) return;
+      const n = Number(normalized);
+      if (Number.isFinite(n) && n >= 0) {
+        state.feeOffsetMag = Math.round(n * 10000) / 10000;
+        applyFeeOffset();
+      }
+    };
+    offsetInp.addEventListener('input', onOffsetInput);
+    offsetInp.addEventListener('blur', () => {
+      const raw = offsetInp.value.trim().replace('%', '').replace(',', '.');
+      if (!raw) {
+        state.feeOffsetMag = 0;
+        applyFeeOffset();
+        return;
+      }
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0) {
+        state.feeOffsetMag = Math.round(n * 10000) / 10000;
+        offsetInp.value = state.feeOffsetMag > 0 ? state.feeOffsetMag.toFixed(4).replace('.', ',') : '';
+        applyFeeOffset();
+      } else {
+        offsetInp.value = state.feeOffsetMag > 0 ? state.feeOffsetMag.toFixed(4).replace('.', ',') : '';
+        showToast('Vui lòng nhập số bù trừ hợp lệ (VD: 0,10).', 'error');
+      }
+    });
+    $('btnOffsetPlus').addEventListener('click', () => {
+      state.feeOffsetSign = 1;
+      applyFeeOffset();
+    });
+    $('btnOffsetMinus').addEventListener('click', () => {
+      state.feeOffsetSign = -1;
+      applyFeeOffset();
+    });
+
     $('btnResetFees').addEventListener('click', () => {
       state.fees = cloneFees(state.originalFees);
+      resetOffsetUi();
       renderFeeTable();
       renderSelectedMccCard();
       renderQuotePreview();
