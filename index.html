@@ -128,20 +128,33 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
   .header-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border: 1px solid rgba(255,255,255,0.3);
+    gap: 5px;
+    border: 1px solid rgba(255,255,255,0.32);
     background: rgba(255,255,255,0.14);
     color: #FFFFFF;
     border-radius: 99px;
-    padding: 6px 11px;
+    padding: 6px 10px;
     min-height: 36px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .header-pill:hover { background: rgba(255,255,255,0.24); }
+  .header-pill .ico { width: 15px; height: 15px; }
+  .brand-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .risk-dot-mini {
     width: 10px;
@@ -475,6 +488,174 @@
   .fee-offset-status.show { display: inline-flex; align-items: center; gap: 6px; }
   .fee-offset-status.is-plus { background: var(--risk-green-bg); color: var(--risk-green-fg); border: 1px solid #86EFAC; }
   .fee-offset-status.is-minus { background: var(--vcb-gold-soft); color: #78350F; border: 1px solid #E7C185; }
+
+  /* ===== COLLAPSIBLE FEE CALCULATOR (VNĐ) ===== */
+  .fee-calc-wrap {
+    margin-top: 10px;
+    border: 1.5px solid #C6DFD0;
+    border-radius: var(--radius-sm);
+    background: #F8FBF9;
+    overflow: hidden;
+  }
+  .fee-calc-sum {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--vcb-dark);
+    cursor: pointer;
+    user-select: none;
+  }
+  .fee-calc-sum::-webkit-details-marker { display: none; }
+  .fee-calc-sum-left { display: inline-flex; align-items: center; gap: 7px; }
+  .fee-calc-chev { transition: transform 0.18s ease; flex-shrink: 0; }
+  .fee-calc-wrap[open] .fee-calc-chev { transform: rotate(180deg); }
+  .fee-calc-body {
+    border-top: 1px solid #D5E4DB;
+    padding: 10px 11px 12px;
+    background: #FFFFFF;
+  }
+  .calc-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .calc-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    align-items: center;
+  }
+  .calc-input-wrap input {
+    padding-right: 88px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-weight: 800;
+    text-align: right;
+  }
+  .calc-unit {
+    position: absolute;
+    right: 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .calc-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .calc-preset-btn {
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #F4F9F6;
+    color: var(--vcb-dark);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .calc-preset-btn.active {
+    background: var(--vcb-primary);
+    border-color: var(--vcb-primary);
+    color: #FFFFFF;
+  }
+  .fee-calc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .fee-calc-table th {
+    background: var(--vcb-soft);
+    color: var(--vcb-dark);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 6px 4px;
+    border: 1px solid #C6DFD0;
+    text-align: center;
+  }
+  .fee-calc-table th:first-child { text-align: left; padding-left: 7px; width: 31%; }
+  .fee-calc-table td {
+    border: 1px solid var(--border-soft);
+    padding: 5.5px 4px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .fee-calc-table td:first-child { text-align: left; padding-left: 7px; white-space: normal; }
+  .fee-calc-table td.na { color: var(--risk-red-fg); font-style: italic; text-align: center; font-size: 10.5px; font-weight: 600; }
+  .fee-calc-table tbody tr:nth-child(even) { background: #F8FBF9; }
+
+  /* ===== GUIDE CHECKLIST MODAL ===== */
+  .guide-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .guide-tab-btn {
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: #F4F7F5;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .guide-tab-btn.active {
+    background: var(--vcb-primary);
+    border-color: var(--vcb-primary);
+    color: #FFFFFF;
+  }
+  .guide-pane { display: none; text-align: left; }
+  .guide-pane.active { display: block; }
+  .guide-group {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    background: #FBFDFC;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .guide-group h4 {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--vcb-dark);
+  }
+  .guide-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text);
+  }
+  .guide-list li { margin-bottom: 4px; }
+  .guide-tip {
+    border-left: 3.5px solid var(--vcb-gold);
+    background: var(--vcb-gold-soft);
+    padding: 9px 11px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #451A03;
+  }
+  .guide-tip strong { color: #78350F; }
 
   /* ===== FEE MATRIX TABLE ===== */
   .fee-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -996,14 +1177,20 @@
         </svg>
       </div>
       <div style="min-width:0;">
-        <div class="brand-title">VCB POS QuickQuote</div>
-        <div class="brand-sub">Tra cứu MCC · Radar Rủi ro · Báo phí nhanh</div>
+        <div class="brand-title">VCB QuickQuote</div>
+        <div class="brand-sub">MCC · Radar · Báo phí</div>
       </div>
     </div>
-    <button type="button" class="header-pill" id="headerRiskBtn" aria-label="Xem Radar Rủi ro cho mã MCC đang chọn">
-      <span class="risk-dot-mini YELLOW" id="headerRiskDot"></span>
-      <span id="headerMccLabel">5941</span>
-    </button>
+    <div class="header-actions">
+      <button type="button" class="header-pill" id="btnOpenGuideModal" aria-label="Mở danh mục Hồ sơ cần xin và 5 lưu ý rủi ro">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+        <span>Hồ sơ</span>
+      </button>
+      <button type="button" class="header-pill" id="headerRiskBtn" aria-label="Xem Radar Rủi ro cho mã MCC đang chọn">
+        <span class="risk-dot-mini YELLOW" id="headerRiskDot"></span>
+        <span id="headerMccLabel">5941</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -1082,6 +1269,44 @@
         </table>
       </div>
       <p class="hint">Đã gồm VAT. Nhập số chính xác 4 chữ số thập phân (VD: <code>1,0670</code>). Giá trị ≥ 99 tự hiện <strong>Không áp dụng</strong>.</p>
+      <details class="fee-calc-wrap" id="feeCalcDetails">
+        <summary class="fee-calc-sum">
+          <span class="fee-calc-sum-left">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>
+            Tính nhẩm tiền phí quẹt thử (VNĐ)
+          </span>
+          <svg class="ico fee-calc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="fee-calc-body">
+          <label class="field-lbl" for="inpCalcAmount">Số tiền giao dịch dự kiến (chỉ xem trên màn hình, không in lên Thư ngỏ)</label>
+          <div class="calc-input-row">
+            <div class="calc-input-wrap">
+              <input type="text" id="inpCalcAmount" inputmode="decimal" value="100" placeholder="100" autocomplete="off" />
+              <span class="calc-unit">triệu VNĐ</span>
+            </div>
+          </div>
+          <div class="calc-presets" role="group" aria-label="Chọn nhanh số tiền">
+            <button type="button" class="calc-preset-btn" data-calc-preset="10">10tr</button>
+            <button type="button" class="calc-preset-btn" data-calc-preset="50">50tr</button>
+            <button type="button" class="calc-preset-btn active" data-calc-preset="100">100tr</button>
+            <button type="button" class="calc-preset-btn" data-calc-preset="500">500tr</button>
+          </div>
+          <div class="fee-table-wrap">
+            <table class="fee-calc-table" aria-label="Ước tính tiền phí VNĐ">
+              <thead>
+                <tr>
+                  <th>Loại thẻ</th>
+                  <th>Thẻ VCB</th>
+                  <th>NH trong nước</th>
+                  <th>NH nước ngoài</th>
+                </tr>
+              </thead>
+              <tbody id="feeCalcTbody"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="feeCalcNote" style="margin-top:6px;">Tính theo bảng phí đang hiển thị (đã gồm mức bù trừ nếu đang bật).</p>
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -1266,6 +1491,56 @@
     </button>
   </div>
 </nav>
+
+<!-- ===== CHECKLIST HỒ SƠ & 5 LƯU Ý RỦI RO MODAL ===== -->
+<div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="guideModalTitle">Hồ sơ cần xin &amp; Lưu ý tại điểm bán</h3>
+      <button type="button" class="modal-x" id="btnCloseGuideModal" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="modal-body" style="max-height:76vh;overflow-y:auto;">
+      <div class="guide-tabs" role="tablist">
+        <button type="button" class="guide-tab-btn active" role="tab" aria-selected="true" data-guide-tab="docs">Hồ sơ cần xin</button>
+        <button type="button" class="guide-tab-btn" role="tab" aria-selected="false" data-guide-tab="risks">5 lưu ý rủi ro</button>
+      </div>
+      <div class="guide-pane active" id="guide-pane-docs">
+        <div class="guide-group">
+          <h4>1. Hộ kinh doanh (HKD)</h4>
+          <ul class="guide-list">
+            <li>Bản gốc Giấy chứng nhận ĐKHKD để đối chiếu.</li>
+            <li>CCCD / Hộ chiếu còn hiệu lực của chủ hộ kinh doanh.</li>
+            <li>Số tài khoản thanh toán tại Vietcombank.</li>
+            <li>Hợp đồng thuê mặt bằng (nếu địa chỉ lắp đặt khác địa chỉ trên GPKD).</li>
+          </ul>
+        </div>
+        <div class="guide-group">
+          <h4>2. Doanh nghiệp (TNHH / Cổ phần / DNTN)</h4>
+          <ul class="guide-list">
+            <li>Bản gốc Giấy chứng nhận ĐKDN để đối chiếu.</li>
+            <li>CCCD / Hộ chiếu Người đại diện pháp luật (kèm Giấy ủy quyền nếu người ký được ủy quyền).</li>
+            <li>Số tài khoản thanh toán doanh nghiệp tại Vietcombank.</li>
+          </ul>
+        </div>
+        <div class="guide-group" style="margin-bottom:0;">
+          <h4>3. Ảnh thực địa tối thiểu tại điểm bán</h4>
+          <ul class="guide-list">
+            <li><strong>Biển hiệu &amp; mặt tiền</strong> nhìn rõ số nhà và tên cửa hàng.</li>
+            <li><strong>Không gian bên trong</strong> thể hiện hàng hóa / dịch vụ thực tế.</li>
+            <li><strong>Quầy thu ngân / vị trí đặt máy POS</strong> và bản gốc giấy tờ khi khảo sát.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="guide-pane" id="guide-pane-risks">
+        <div class="guide-tip"><strong>1. Tránh thanh toán khống / rút tiền mặt:</strong> Quy mô hàng hóa, mặt bằng và dòng khách thực tế phải tương xứng với ngành nghề và doanh số dự kiến.</div>
+        <div class="guide-tip"><strong>2. Cảnh giác gói thu tiền trả trước dài hạn:</strong> Thận trọng với các mô hình Spa, Gym, Nha khoa, Nghỉ dưỡng có thu gói lớn dễ phát sinh tranh chấp/tra soát.</div>
+        <div class="guide-tip"><strong>3. Khách lạ tự tìm đến hoặc thuê lại cơ sở:</strong> Cần thẩm định thực địa kỹ hơn, xác minh nguồn hàng; không đề xuất mở chức năng đặc biệt cho đơn vị thuê lại phòng ốc.</div>
+        <div class="guide-tip"><strong>4. Chức năng đặc biệt (Key-in / Offline / MOTO):</strong> Kiểm tra điều kiện loại trừ và mức ký quỹ dự kiến ngay ở Tab <strong>Radar Rủi ro</strong> trước khi hứa với khách.</div>
+        <div class="guide-tip" style="margin-bottom:0;"><strong>5. Hướng dẫn cài VCB Merchant Up:</strong> Khuyến khích chủ đơn vị bật thông báo giọng nói để tránh giả mạo biên lai và chủ động phản hồi tra soát đúng hạn.</div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ===== JPEG 3:4 PREVIEW & SHARE MODAL ===== -->
 <div class="modal-backdrop" id="jpegModal" role="dialog" aria-modal="true" aria-labelledby="jpegModalTitle">
@@ -2486,6 +2761,7 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     originalFees: {},
     feeOffsetSign: 1,
     feeOffsetMag: 0,
+    calcAmountMillions: 100,
     options: {
       vnpay: true,
       payoo: true,
@@ -2662,6 +2938,7 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     state.fees = next;
     syncOffsetUi();
     renderFeeTable();
+    renderFeeCalc();
     renderSelectedMccCard();
     renderQuotePreview();
   }
@@ -2793,6 +3070,7 @@ window.WorkspaceFS = { readTextFile: async () => '' };
           }
         }
         renderFeeTable();
+        renderFeeCalc();
         renderSelectedMccCard();
         renderQuotePreview();
       });
@@ -3314,9 +3592,36 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     return ok;
   }
 
+  function renderFeeCalc() {
+    const tbody = $('feeCalcTbody');
+    if (!tbody) return;
+    const amtM = Number(state.calcAmountMillions || 0);
+    const baseVnd = Number.isFinite(amtM) && amtM > 0 ? amtM * 1000000 : 0;
+    tbody.innerHTML = DataLoader.CARD_MATRIX_ROWS.map((row) => {
+      const f = state.fees[row.key] || {};
+      const cell = (v) => {
+        if (DataLoader.isBlockedFee(v)) return `<td class="na">Không áp dụng</td>`;
+        const rate = DataLoader.parseNumericFee(v);
+        if (rate === null || baseVnd <= 0) return `<td>—</td>`;
+        const vnd = Math.round(baseVnd * (rate / 100));
+        return `<td>${vnd.toLocaleString('vi-VN')} đ</td>`;
+      };
+      return `<tr><td>${esc(row.label)}</td>${cell(f.onus)}${cell(f.vn)}${cell(f.intl)}</tr>`;
+    }).join('');
+    const noteEl = $('feeCalcNote');
+    if (noteEl) {
+      const amtText = baseVnd > 0 ? `${Math.round(baseVnd).toLocaleString('vi-VN')} đ` : '0 đ';
+      noteEl.textContent = `Ước tính cho giao dịch ${amtText} theo bảng phí đang hiển thị (đã gồm bù trừ nếu đang bật).`;
+    }
+    document.querySelectorAll('.calc-preset-btn').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-calc-preset')) === amtM);
+    });
+  }
+
   function renderAll() {
     renderSelectedMccCard();
     renderFeeTable();
+    renderFeeCalc();
     renderRadar();
     renderQuotePreview();
   }
@@ -3405,10 +3710,48 @@ window.WorkspaceFS = { readTextFile: async () => '' };
       applyFeeOffset();
     });
 
+    // Wrap renderFeeTable callers cleanly inside applyFeeOffset & blur edits via direct renderFeeCalc sync
+    const calcInp = $('inpCalcAmount');
+    if (calcInp) {
+      calcInp.addEventListener('input', () => {
+        const raw = calcInp.value.trim().replace(',', '.');
+        const n = Number(raw);
+        state.calcAmountMillions = Number.isFinite(n) && n >= 0 ? n : 0;
+        renderFeeCalc();
+      });
+    }
+    document.querySelectorAll('[data-calc-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.getAttribute('data-calc-preset'));
+        state.calcAmountMillions = val;
+        if (calcInp) calcInp.value = String(val);
+        renderFeeCalc();
+      });
+    });
+    const calcDet = $('feeCalcDetails');
+    if (calcDet) calcDet.addEventListener('toggle', () => { if (calcDet.open) renderFeeCalc(); });
+
+    // Guide modal
+    $('btnOpenGuideModal').addEventListener('click', () => $('guideModal').classList.add('open'));
+    $('btnCloseGuideModal').addEventListener('click', () => $('guideModal').classList.remove('open'));
+    $('guideModal').addEventListener('click', (e) => { if (e.target.id === 'guideModal') $('guideModal').classList.remove('open'); });
+    document.querySelectorAll('[data-guide-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-guide-tab');
+        document.querySelectorAll('[data-guide-tab]').forEach((b) => {
+          const on = b.getAttribute('data-guide-tab') === target;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('.guide-pane').forEach((p) => p.classList.toggle('active', p.id === 'guide-pane-' + target));
+      });
+    });
+
     $('btnResetFees').addEventListener('click', () => {
       state.fees = cloneFees(state.originalFees);
       resetOffsetUi();
       renderFeeTable();
+      renderFeeCalc();
       renderSelectedMccCard();
       renderQuotePreview();
       showToast('Đã khôi phục biểu phí gốc.');
