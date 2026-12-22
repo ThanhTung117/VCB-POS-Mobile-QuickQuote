@@ -1109,15 +1109,15 @@
         <label class="opt-card" id="lblOptVcbLan">
           <input type="checkbox" id="optVcbLan" />
           <div class="opt-body">
-            <div class="opt-title">Máy POS Vietcombank (VCB) <span class="opt-tag warn">Dùng dây mạng LAN</span></div>
-            <div class="opt-desc">Máy POS trực tiếp từ Vietcombank — <strong>cần kết nối dây mạng (LAN) cố định</strong> tại quầy thanh toán.</div>
+            <div class="opt-title">Máy POS Vietcombank (VCB) <span class="opt-tag">Theo thẩm định</span></div>
+            <div class="opt-desc">Cán bộ thẩm định sẽ khảo sát và đề xuất thiết bị POS phù hợp với nhu cầu thực tế của đơn vị.</div>
           </div>
         </label>
         <label class="opt-card checked" id="lblOptMerchantUp">
           <input type="checkbox" id="optMerchantUp" checked />
           <div class="opt-body">
-            <div class="opt-title">Dịch vụ VCB Merchant Up <span class="opt-tag">Ưu đãi 01/04/2027</span></div>
-            <div class="opt-desc">Miễn phí trọn đời khi đăng ký đến ngày <strong>01/04/2027</strong>; sau đó phí <strong>2.000.000 VNĐ/năm</strong> đối với đơn vị lẻ.</div>
+            <div class="opt-title">Dịch vụ Soft POS + OneQR Quốc Tế + VCB Merchant Up <span class="opt-tag">Ưu đãi 01/04/2027</span></div>
+            <div class="opt-desc">Dùng điện thoại di động của đơn vị làm thiết bị cảm ứng thanh toán thẻ chip; VCB Merchant Up miễn phí trọn đời đến <strong>01/04/2027</strong> (sau đó <strong>2.000.000 VNĐ/năm</strong> với đơn vị lẻ).</div>
           </div>
         </label>
       </div>
@@ -2575,15 +2575,15 @@ window.WorkspaceFS = { readTextFile: async () => '' };
       items.push({
         key: 'vcbLan',
         title: 'Máy POS Vietcombank (VCB)',
-        desc: 'Cần kết nối dây mạng (LAN) cố định tại quầy thanh toán.',
-        warn: true
+        desc: 'Cán bộ thẩm định sẽ khảo sát và đề xuất thiết bị phù hợp với đơn vị.',
+        warn: false
       });
     }
     if (state.options.merchantUp) {
       items.push({
         key: 'merchantUp',
-        title: 'Dịch vụ VCB Merchant Up',
-        desc: 'Miễn phí trọn đời khi đăng ký đến ngày 01/04/2027 (sau 01/04/2027 áp dụng phí 2.000.000 VNĐ/năm đối với đơn vị lẻ).',
+        title: 'Dịch vụ Soft POS + OneQR Quốc Tế + VCB Merchant Up',
+        desc: 'Dùng điện thoại di động của đơn vị làm thiết bị cảm ứng thanh toán thẻ chip; VCB Merchant Up miễn phí trọn đời đến 01/04/2027 (sau đó 2.000.000 VNĐ/năm đối với đơn vị lẻ).',
         warn: false
       });
     }
@@ -3159,9 +3159,26 @@ window.WorkspaceFS = { readTextFile: async () => '' };
     const fontSz = items.length >= 4 ? 20 : 21;
 
     for (const it of listToDraw) {
+      const prefix = `${it.title}:`;
+      ctx.font = `bold ${fontSz}px "Segoe UI", Arial, sans-serif`;
+      const pw = ctx.measureText(prefix).width;
+      const maxW = CW - 64;
       ctx.font = `${fontSz}px "Segoe UI", Arial, sans-serif`;
-      const fullTxt = `${it.title}: ${it.desc}`;
-      const lines = wrapLines(ctx, fullTxt, CW - 54);
+      const descWords = String(it.desc || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = '';
+      for (const w of descWords) {
+        const limit = lines.length === 0 ? Math.max(80, maxW - pw) : maxW;
+        const test = cur ? cur + ' ' + w : ' ' + w;
+        if (ctx.measureText(test).width > limit && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur || lines.length === 0) lines.push(cur);
+
       const cardH = Math.max(54, 22 + lines.length * lineH);
       ctx.fillStyle = it.warn ? '#FFFBEB' : '#FBFDFC';
       ctx.strokeStyle = it.warn ? '#FCD34D' : '#CFE1D6';
@@ -3178,13 +3195,11 @@ window.WorkspaceFS = { readTextFile: async () => '' };
       ctx.fillStyle = '#0F172A';
       let ly = y + 35;
       lines.forEach((ln, li) => {
-        if (li === 0 && ln.startsWith(it.title + ':')) {
+        if (li === 0) {
           ctx.font = `bold ${fontSz}px "Segoe UI", Arial, sans-serif`;
-          const prefix = it.title + ':';
-          const pw = ctx.measureText(prefix).width;
           ctx.fillText(prefix, PAD + 42, ly);
           ctx.font = `${fontSz}px "Segoe UI", Arial, sans-serif`;
-          ctx.fillText(ln.slice(prefix.length), PAD + 42 + pw, ly);
+          ctx.fillText(ln, PAD + 42 + pw, ly);
         } else {
           ctx.font = `${fontSz}px "Segoe UI", Arial, sans-serif`;
           ctx.fillText(ln, PAD + 42, ly);
